@@ -26,3 +26,5 @@ DATA_PATHS = {
     'outlets': 'data/outlets.xlsx',
     'suboutlet_mapping': 'data/suboutlet_mapping.csv'
 }
+
+#commit check
