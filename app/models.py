@@ -3,29 +3,8 @@ from sqlalchemy.sql import func
 from app.database import Base
 
 
-# Example Models
-class Product(Base):
-    """Example Product model"""
-    __tablename__ = "products"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(255), nullable=False, index=True)
-    description = Column(Text, nullable=True)
-    price = Column(Float, nullable=False)
-    stock = Column(Integer, default=0)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-
-class Customer(Base):
-    """Example Customer model"""
-    __tablename__ = "customers"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(255), nullable=False)
-    email = Column(String(255), unique=True, index=True, nullable=False)
-    phone = Column(String(20), nullable=True)
-    address = Column(Text, nullable=True)
+# Base Model for boilerplate (if needed)
+class TimestampModel:
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -68,6 +47,7 @@ class RawEnquiry(Base):
     status = Column(String(100))
     reason_for_dropped = Column(Text)
     outlet = Column(String(255))
+    outlet_id = Column(String(10))
     enquiry_age_days = Column(DECIMAL(10, 2))
     enquiry_normalized_so = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -106,6 +86,7 @@ class RawOrder(Base):
     ext_clr_dsc = Column(String(255))
     order_id = Column(String(100))
     outlet = Column(String(255))
+    outlet_id = Column(String(10))
     sales_officer_name = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -177,10 +158,13 @@ class RawRetail(Base):
     enq_test_lt = Column(DECIMAL(10, 2))
     enq_ord_lt = Column(DECIMAL(10, 2))
     ord_retail_lt = Column(DECIMAL(10, 2))
+    order_date1 = Column(Date)
+    time_15_28 = Column(String(50))
     enq_month = Column(String(50))
     order_month = Column(String(50))
     td_month = Column(String(50))
     outlet = Column(String(255))
+    outlet_id = Column(String(10))
     mode = Column(String(100))
     delivery_normalized_so = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -197,6 +181,7 @@ class RawInvoice(Base):
     invoice_date = Column(Date, nullable=False)
     model = Column(String(255))
     vin_nbr = Column(String(100))
+    outlet_id = Column(String(10))
     invoice_amount = Column(DECIMAL(15, 2), default=0.00)
     sales_officer = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -241,6 +226,7 @@ class ProdEnquiry(Base):
     status = Column(String(100))
     reason_for_dropped = Column(Text)
     outlet = Column(String(255))
+    outlet_id = Column(String(10))
     enquiry_age_days = Column(DECIMAL(10, 2))
     enquiry_normalized_so = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -279,6 +265,7 @@ class ProdOrder(Base):
     ext_clr_dsc = Column(String(255))
     order_id = Column(String(100))
     outlet = Column(String(255))
+    outlet_id = Column(String(10))
     sales_officer_name = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -288,14 +275,16 @@ class ProdRetail(Base):
     """Production Retail data table"""
     __tablename__ = "prod_retail"
 
-    delivery_note_no = Column(String(100), primary_key=True)
-    dealer_code = Column(String(50), primary_key=True, nullable=False)
+    composite_dealer_code_delivery_note_no = Column(String(255), primary_key=True)
+    delivery_note_no = Column(String(100))
+    dealer_code = Column(String(50), nullable=False)
     rsbu = Column(String(100))
     dealer_group_code = Column(String(50))
     dealer_group_name = Column(String(255))
     party_code = Column(String(100))
     dealer_display_name = Column(String(255))
     main_outlet = Column(String(255))
+    outlet_id = Column(String(10))
     dealer_state = Column(String(100))
     dealer_city = Column(String(255))
     order_no = Column(String(100))
@@ -352,6 +341,8 @@ class ProdRetail(Base):
     enq_test_lt = Column(DECIMAL(10, 2))
     enq_ord_lt = Column(DECIMAL(10, 2))
     ord_retail_lt = Column(DECIMAL(10, 2))
+    order_date1 = Column(Date)
+    time_15_28 = Column(String(50))
     enq_month = Column(String(50))
     order_month = Column(String(50))
     td_month = Column(String(50))
@@ -372,6 +363,7 @@ class ProdInvoice(Base):
     invoice_date = Column(Date, nullable=False)
     model = Column(String(255))
     vin_nbr = Column(String(100))
+    outlet_id = Column(String(10))
     invoice_amount = Column(DECIMAL(15, 2), default=0.00)
     sales_officer = Column(String(255))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -473,10 +465,13 @@ class TargetsPG(Base):
     __tablename__ = "targets_pg"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    year = Column(Integer, nullable=False)
-    month = Column(String(20), nullable=False)
-    model = Column(String(255), nullable=True)
-    outlet = Column(String(255), nullable=True)
+    outlet_id = Column(String(10))
+    outlet_name = Column(String(100))
+    dealer_name = Column(String(100))
+    dealer_code = Column(String(20))
+    model = Column(String(50))
+    year = Column(Integer)
+    month = Column(String(20))
     pg_target = Column(Integer, nullable=False, default=0)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -488,10 +483,13 @@ class TargetsTKM(Base):
     __tablename__ = "targets_tkm"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    year = Column(Integer, nullable=False)
-    month = Column(String(20), nullable=False)
-    model = Column(String(255), nullable=True)
-    outlet = Column(String(255), nullable=True)
+    outlet_id = Column(String(10))
+    outlet_name = Column(String(100))
+    dealer_name = Column(String(100))
+    dealer_code = Column(String(20))
+    model = Column(String(50))
+    year = Column(Integer)
+    month = Column(String(20))
     tkm_target = Column(Integer, nullable=False, default=0)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

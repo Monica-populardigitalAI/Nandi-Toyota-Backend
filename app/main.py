@@ -1,12 +1,39 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from app.routers import products, customers, upload, dashboard
-from app.database import engine, Base
 import os
+import logging
 from dotenv import load_dotenv
 
 # Load environment variables
 load_dotenv()
+
+# Configure logging before importing other modules
+LOGS_DIR = os.path.join(os.getcwd(), "logs")
+if not os.path.exists(LOGS_DIR):
+    os.makedirs(LOGS_DIR)
+
+LOG_FILE = os.path.join(LOGS_DIR, "app.log")
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(name)s: %(message)s',
+    handlers=[
+        logging.FileHandler(LOG_FILE),
+        logging.StreamHandler()
+    ]
+)
+
+logger = logging.getLogger(__name__)
+logger.info("Initializing Sales Backend API...")
+
+# Redirect uvicorn logs to our file
+for _logger in ["uvicorn", "uvicorn.error", "uvicorn.access"]:
+    logging.getLogger(_logger).handlers = logging.getLogger().handlers
+    logging.getLogger(_logger).propagate = False
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routers import upload, dashboard
+from app.database import engine, Base
+
 
 # Create FastAPI app
 app = FastAPI(
@@ -27,8 +54,6 @@ app.add_middleware(
 )
 
 # Include routers
-app.include_router(products.router, prefix="/api")
-app.include_router(customers.router, prefix="/api")
 app.include_router(upload.router)
 app.include_router(dashboard.router)
 
